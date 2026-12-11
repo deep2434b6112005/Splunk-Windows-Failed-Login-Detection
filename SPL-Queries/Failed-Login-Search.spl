@@ -1,0 +1,10 @@
+# Windows Failed Login Search
+# Event ID 4625 = Failed Logon
+# Purpose: Extract username, IP address, and workstation details.
+
+index=main sourcetype="XmlWinEventLog:Security" "4625"
+| rex field=_raw "<Data Name='TargetUserName'>(?<TargetUserName>[^<]+)"
+| rex field=_raw "<Data Name='IpAddress'>(?<IpAddress>[^<]+)"
+| rex field=_raw "<Data Name='WorkstationName'>(?<WorkstationName>[^<]+)"
+| stats count by TargetUserName, host, WorkstationName, IpAddress
+| sort - count
