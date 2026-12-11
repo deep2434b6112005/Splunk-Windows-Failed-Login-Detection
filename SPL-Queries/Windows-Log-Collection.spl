@@ -1,0 +1,6 @@
+# Windows Log Collection
+# Purpose: Verify Windows event logs received by Splunk Universal Forwarder.
+
+index=main
+| stats count by host, source, sourcetype
+| sort - host, source
