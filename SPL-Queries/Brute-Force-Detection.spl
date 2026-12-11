@@ -1,0 +1,12 @@
+# Possible Brute Force Detection
+# Event ID 4625 = Failed Logon
+# Detection threshold: 3 or more failures in a 5-minute time bucket.
+
+index=main sourcetype="XmlWinEventLog:Security" "4625"
+| rex field=_raw "<Data Name='TargetUserName'>(?<TargetUserName>[^<]+)"
+| rex field=_raw "<Data Name='IpAddress'>(?<IpAddress>[^<]+)"
+| bin _time span=5m
+| stats count as Failed_Attempts by _time, TargetUserName, IpAddress, host
+| where Failed_Attempts >= 3
+| eval Alert="Possible Brute Force Activity"
+| table _time, Alert, TargetUserName, IpAddress, host, Failed_Attempts
